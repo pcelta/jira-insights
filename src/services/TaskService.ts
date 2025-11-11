@@ -1,0 +1,34 @@
+import { inject, injectable } from 'tsyringe';
+import { JiraIssue } from '../dtos/jira/Issue';
+import { Task } from '../entities/Task';
+import { User } from '../entities/User';
+import { UserService } from './UserService';
+
+@injectable()
+export class TaskService {
+  constructor(@inject(UserService) protected readonly userService: UserService) {}
+
+  public saveFromJira(jiraIssue: JiraIssue): void {
+    const task = new Task();
+
+    let transitionToInProgress = null;
+    let transitionToDone = null;
+    jiraIssue.changelog?.histories.forEach((historyItem: any) => {
+      if (historyItem.items[0].to === '3') {
+        transitionToInProgress = historyItem;
+      }
+
+      if (historyItem.items[0].to === '10000') {
+        transitionToDone = historyItem;
+      }
+    });
+
+    const user = new User();
+    user.name = jiraIssue.fields.assignee?.displayName ?? '';
+    user.externalUid = jiraIssue.fields.assignee?.accountId ?? '';
+
+    this.userService.save(user);
+
+    task.assignee = user;
+  }
+}
