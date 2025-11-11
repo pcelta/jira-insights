@@ -1,5 +1,4 @@
 import { injectable, inject } from 'tsyringe';
-import { Issue } from '../entities/Issue';
 import { JiraClient } from '../clients/jira-client';
 import { JiraIssue } from '../dtos/jira/Issue';
 

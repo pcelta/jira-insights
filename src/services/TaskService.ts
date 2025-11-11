@@ -26,6 +26,7 @@ export class TaskService {
     const user = new User();
     user.name = jiraIssue.fields.assignee?.displayName ?? '';
     user.externalUid = jiraIssue.fields.assignee?.accountId ?? '';
+    user.email = '';
 
     this.userService.save(user);
 

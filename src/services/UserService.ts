@@ -7,8 +7,8 @@ export class UserService {
   constructor(@inject(UserRepository) protected readonly userRepository: UserRepository) {}
 
   public async save(user: User): Promise<User> {
-    const existingUser = this.userRepository.findByExternalUid(user.externalUid);
-    if (existingUser instanceof User) {
+    const existingUser = await this.userRepository.findByExternalUid(user.externalUid);
+    if (existingUser) {
       return user;
     }
 
