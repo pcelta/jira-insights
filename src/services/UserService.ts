@@ -12,6 +12,6 @@ export class UserService {
       return user;
     }
 
-    return this.userRepository.persist(user);
+    return this.userRepository.persist(user, false);
   }
 }

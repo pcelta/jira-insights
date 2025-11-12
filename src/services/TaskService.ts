@@ -3,12 +3,17 @@ import { JiraIssue } from '../dtos/jira/Issue';
 import { Task } from '../entities/Task';
 import { User } from '../entities/User';
 import { UserService } from './UserService';
+import { JiraEstimateParser } from '../utils/JiraEstimateParser';
+import { TaskRepository } from '../repositories/TaskRepository';
 
 @injectable()
 export class TaskService {
-  constructor(@inject(UserService) protected readonly userService: UserService) {}
+  constructor(
+    @inject(UserService) protected readonly userService: UserService,
+    @inject(TaskRepository) protected readonly taskRepository: TaskRepository
+  ) {}
 
-  public saveFromJira(jiraIssue: JiraIssue): void {
+  public async saveFromJira(jiraIssue: JiraIssue): Promise<void> {
     const task = new Task();
 
     let transitionToInProgress = null;
@@ -30,6 +35,20 @@ export class TaskService {
 
     this.userService.save(user);
 
+    const existingTask = await this.taskRepository.findByKey(jiraIssue.key);
+    if (existingTask) {
+      return;
+    }
     task.assignee = user;
+    task.key = jiraIssue.key;
+    task.createdAt = new Date(jiraIssue.fields.created);
+    task.description = jiraIssue.fields.summary;
+
+    const estimate = JiraEstimateParser.parseToHours(
+      jiraIssue.fields.timetracking?.originalEstimate || ''
+    );
+    task.estimate = estimate;
+
+    this.taskRepository.persist(task, true);
   }
 }

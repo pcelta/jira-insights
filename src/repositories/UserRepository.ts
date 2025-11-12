@@ -17,14 +17,17 @@ export class UserRepository {
     return this.em;
   }
 
-  public persist(user: User): User {
+  public persist(user: User, flush: boolean): User {
     this.getEM().persist(user);
-    this.getEM().flush();
+
+    if (flush) {
+      this.getEM().flush();
+    }
 
     return user;
   }
 
-  public async findByExternalUid(externalUid: string): Promise<any> {
+  public async findByExternalUid(externalUid: string): Promise<User | null> {
     const user = await this.getEM().find(User, {
       externalUid: {
         $eq: externalUid,
@@ -32,9 +35,9 @@ export class UserRepository {
     });
 
     if (user.length === 0) {
-      return null
+      return null;
     }
 
-    return user;
+    return user[0];
   }
 }
