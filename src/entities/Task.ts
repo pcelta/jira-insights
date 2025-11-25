@@ -19,10 +19,10 @@ export class Task {
   @Property({ type: 'number', nullable: true })
   estimate?: number;
 
-  @Property({ type: 'date', nullable: true })
+  @Property({ type: 'datetime', nullable: true })
   startedAt?: Date;
 
-  @Property({ type: 'date', nullable: true })
+  @Property({ type: 'datetime', nullable: true })
   finishedAt?: Date;
 
   @ManyToOne(() => User, { nullable: true })

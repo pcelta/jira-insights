@@ -9,7 +9,8 @@ export class UserService {
   public async save(user: User): Promise<User> {
     const existingUser = await this.userRepository.findByExternalUid(user.externalUid);
     if (existingUser) {
-      return user;
+
+      return existingUser;
     }
 
     return this.userRepository.persist(user, false);
